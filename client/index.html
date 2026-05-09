@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>MTX Tools</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="panel">
+
+        <div class="update-bar hidden" id="updateBar">
+            <span id="updateMsg">Update available</span>
+            <button class="update-btn" id="updateBtn">Update</button>
+            <button class="update-dismiss" id="updateDismiss">&times;</button>
+        </div>
+
+        <div class="header">
+            <div class="logo">MTX</div>
+            <div class="version" id="versionLabel">v2.2</div>
+        </div>
+
+        <div class="tabs-wrap">
+            <div class="tabs">
+                <button class="tab active" data-tab="tools">Tools</button>
+                <button class="tab" data-tab="cube">3D</button>
+                <button class="tab" data-tab="unlinker">Unlink</button>
+                <button class="tab" data-tab="music">Music</button>
+            </div>
+        </div>
+
+        <div class="content">
+
+            <div class="tab-content active" id="tools-tab">
+                <div class="section">
+                    <div class="label">Anchor Point</div>
+                    <div class="anchor-grid">
+                        <button class="anchor-btn" id="anchorTL"><span class="dot tl"></span></button>
+                        <button class="anchor-btn" id="anchorTC"><span class="dot tc"></span></button>
+                        <button class="anchor-btn" id="anchorTR"><span class="dot tr"></span></button>
+                        <button class="anchor-btn" id="anchorML"><span class="dot ml"></span></button>
+                        <button class="anchor-btn glow" id="anchorMC"><span class="dot mc"></span></button>
+                        <button class="anchor-btn" id="anchorMR"><span class="dot mr"></span></button>
+                        <button class="anchor-btn" id="anchorBL"><span class="dot bl"></span></button>
+                        <button class="anchor-btn" id="anchorBC"><span class="dot bc"></span></button>
+                        <button class="anchor-btn" id="anchorBR"><span class="dot br"></span></button>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="label">PreComp</div>
+                    <div class="btn-row">
+                        <button class="btn" id="preCompSepBtn">Separate</button>
+                        <button class="btn" id="preCompAllBtn">Together</button>
+                        <button class="btn" id="fitToCompBtn">Fit</button>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="label">Create</div>
+                    <div class="btn-grid6">
+                        <button class="btn chip" id="nullBtn">NUL</button>
+                        <button class="btn chip" id="solidBtn">SOL</button>
+                        <button class="btn chip" id="adjBtn">ADJ</button>
+                        <button class="btn chip" id="camBtn">CAM</button>
+                        <button class="btn chip" id="shapeBtn">SHA</button>
+                        <button class="btn chip" id="textBtn">TXT</button>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="label fx-label-row">Effects
+                        <button class="fx-add-btn" id="fxAddBtn" title="Type effect name">+</button>
+                        <button class="fx-add-btn" id="fxGrabBtn" title="Grab effects from selected layer">&#8595;</button>
+                    </div>
+                    <div class="fx-list" id="fxList"></div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="cube-tab">
+                <div class="section">
+                    <div class="label">Cube Type</div>
+                    <div class="cube-grid">
+                        <button class="btn cube-btn" id="fullCubeBtn">
+                            <svg class="cube-svg" viewBox="0 0 32 32"><rect x="5" y="5" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                            <span>Full</span>
+                        </button>
+                        <button class="btn cube-btn" id="halfUpBtn">
+                            <svg class="cube-svg" viewBox="0 0 32 32"><rect x="5" y="8" width="22" height="8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                            <span>Up</span>
+                        </button>
+                        <button class="btn cube-btn" id="halfDownBtn">
+                            <svg class="cube-svg" viewBox="0 0 32 32"><rect x="5" y="14" width="22" height="14" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                            <span>Down</span>
+                        </button>
+                        <button class="btn cube-btn" id="halfLeftBtn">
+                            <svg class="cube-svg" viewBox="0 0 32 32"><rect x="6" y="5" width="10" height="22" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                            <span>Left</span>
+                        </button>
+                        <button class="btn cube-btn" id="halfRightBtn">
+                            <svg class="cube-svg" viewBox="0 0 32 32"><rect x="16" y="5" width="10" height="22" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                            <span>Right</span>
+                        </button>
+                        <button class="btn cube-btn" id="splitCubeBtn">
+                            <svg class="cube-svg" viewBox="0 0 32 32"><rect x="3" y="5" width="26" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="13" width="26" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="21" width="26" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                            <span>3 Split</span>
+                        </button>
+                        <button class="btn cube-btn" id="crystalCubeBtn">
+                            <svg class="cube-svg" viewBox="0 0 32 32"><rect x="4" y="4" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="4" y1="4" x2="28" y2="28" stroke="currentColor" stroke-width="1.5"/><line x1="28" y1="4" x2="4" y2="28" stroke="currentColor" stroke-width="1.5"/></svg>
+                            <span>Crystal</span>
+                        </button>
+                        <button class="btn cube-btn" id="crystal2CubeBtn">
+                            <svg class="cube-svg" viewBox="0 0 32 32"><polygon points="16,3 29,16 16,29 3,16" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="3" y1="16" x2="29" y2="16" stroke="currentColor" stroke-width="1.2"/><line x1="16" y1="3" x2="16" y2="29" stroke="currentColor" stroke-width="1.2"/></svg>
+                            <span>Crystal 2</span>
+                        </button>
+                        <button class="btn cube-btn" id="crystal3CubeBtn">
+                            <svg class="cube-svg" viewBox="0 0 32 32"><polygon points="16,3 28,12 24,27 8,27 4,12" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="16" y1="16" x2="16" y2="3" stroke="currentColor" stroke-width="1.2"/><line x1="16" y1="16" x2="28" y2="12" stroke="currentColor" stroke-width="1.2"/><line x1="16" y1="16" x2="24" y2="27" stroke="currentColor" stroke-width="1.2"/><line x1="16" y1="16" x2="8" y2="27" stroke="currentColor" stroke-width="1.2"/><line x1="16" y1="16" x2="4" y2="12" stroke="currentColor" stroke-width="1.2"/></svg>
+                            <span>Crystal 3</span>
+                        </button>
+                        <button class="btn cube-btn" id="crystal4CubeBtn">
+                            <svg class="cube-svg" viewBox="0 0 32 32"><polygon points="16,3 27,10 27,23 16,29 5,23 5,10" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="16" y1="16" x2="16" y2="3" stroke="currentColor" stroke-width="1.2"/><line x1="16" y1="16" x2="27" y2="10" stroke="currentColor" stroke-width="1.2"/><line x1="16" y1="16" x2="27" y2="23" stroke="currentColor" stroke-width="1.2"/><line x1="16" y1="16" x2="16" y2="29" stroke="currentColor" stroke-width="1.2"/><line x1="16" y1="16" x2="5" y2="23" stroke="currentColor" stroke-width="1.2"/><line x1="16" y1="16" x2="5" y2="10" stroke="currentColor" stroke-width="1.2"/></svg>
+                            <span>Crystal 4</span>
+                        </button>
+                        <button class="btn cube-btn" id="eightCubeBtn">
+                            <svg class="cube-svg" viewBox="0 0 32 32"><rect x="4" y="4" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="16" y1="4" x2="16" y2="28" stroke="currentColor" stroke-width="1"/><line x1="4" y1="16" x2="28" y2="16" stroke="currentColor" stroke-width="1"/></svg>
+                            <span>8 Cube</span>
+                        </button>
+                        <button class="btn cube-btn" id="jawsCubeBtn">
+                            <svg class="cube-svg" viewBox="0 0 32 32"><path d="M4,12 L8,4 L12,12 L16,4 L20,12 L24,4 L28,12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M4,20 L8,28 L12,20 L16,28 L20,20 L24,28 L28,20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+                            <span>Jaws</span>
+                        </button>
+                        <button class="btn cube-btn" id="fourCubeBtn">
+                            <svg class="cube-svg" viewBox="0 0 32 32"><rect x="4" y="4" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="16" y1="4" x2="16" y2="28" stroke="currentColor" stroke-width="1.2" opacity="0.7"/><line x1="4" y1="16" x2="28" y2="16" stroke="currentColor" stroke-width="1.2" opacity="0.7"/></svg>
+                            <span>4 Cube</span>
+                        </button>
+                        <button class="btn cube-btn" id="pyramidBtn">
+                            <svg class="cube-svg" viewBox="0 0 32 32"><polygon points="16,4 28,27 4,27" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="16" y1="4" x2="16" y2="27" stroke="currentColor" stroke-width="1.2" opacity="0.5"/></svg>
+                            <span>Pyramid</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="label">Actions</div>
+                    <div class="btn-row">
+                        <button class="btn" id="scaleToCompBtn">Scale to Comp</button>
+                        <button class="btn" id="centerAnchorBtn">Center</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="unlinker-tab">
+                <div class="section">
+                    <div class="label">Rename Suffix</div>
+                    <input type="text" class="input" id="suffix" value="_unlinked">
+                </div>
+                <div class="section">
+                    <label class="checkbox">
+                        <input type="checkbox" id="autoRename" checked>
+                        <span>Auto-rename duplicated comp</span>
+                    </label>
+                </div>
+                <div class="section">
+                    <button class="btn primary full" id="unlinkBtn">Unlink Selected</button>
+                </div>
+                <div class="section">
+                    <button class="btn full" id="unlinkAllBtn">Unlink All</button>
+                </div>
+            </div>
+
+            <div class="tab-content" id="music-tab">
+                <div class="section">
+                    <div class="label">SoundCloud</div>
+                    <div class="search-row">
+                        <input type="text" class="input" id="scSearch" placeholder="Search songs...">
+                        <button class="btn sc-search-btn" id="scSearchBtn">Go</button>
+                    </div>
+                </div>
+                <div class="section">
+                    <div class="label">Save To</div>
+                    <div class="search-row">
+                        <div class="input sc-path-display" id="scPathDisplay" title="">No folder set</div>
+                        <button class="btn sc-search-btn" id="scPickFolderBtn">...</button>
+                    </div>
+                </div>
+
+                <div class="sc-results" id="scResults">
+                    <div class="sc-empty">Search for a song to import</div>
+                </div>
+                <div class="sc-status" id="scStatus"></div>
+
+                <div class="section">
+                    <button class="btn full" id="toggleFxPanelBtn">Effects Panel</button>
+                </div>
+                <div class="music-panel" id="fxPanel" style="display:none;">
+                    <div class="slider-row">
+                        <label class="slider-label" for="speedSlider">Speed <span id="speedValue">0.8x</span></label>
+                        <input type="range" class="slider" id="speedSlider" min="0.5" max="1.5" step="0.05" value="0.8">
+                    </div>
+                    <div class="slider-row">
+                        <label class="slider-label" for="volumeSlider">Volume <span id="volumeValue">0 dB</span></label>
+                        <input type="range" class="slider" id="volumeSlider" min="-12" max="12" step="0.5" value="0">
+                    </div>
+                    <button class="btn primary full" id="applyFxBtn">Apply</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="js/CSInterface.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
