@@ -1,8 +1,133 @@
 (function() {
     'use strict';
 
-    var MTX_VERSION = '2.2';
+    var MTX_VERSION = '2.5';
     var MTX_GITHUB_REPO = 'awyhfsu7j/MTX-Tools';
+    var DISCORD_INVITE = 'https://discord.gg/qb4GN3myy6';
+    var DISCORD_VERIFY_URL = 'https://mtx-verify.anesbananes69.workers.dev';
+    var DISCORD_TOKEN_KEY = 'mtx_discord_token';
+
+    (function initDiscordGate() {
+        var gate = document.getElementById('discordGate');
+        if (!gate) return;
+
+        var storedToken = localStorage.getItem(DISCORD_TOKEN_KEY);
+
+        if (storedToken && DISCORD_VERIFY_URL) {
+            gate.querySelector('.dg-sub').textContent = 'Checking membership...';
+            dgVerifyToken(storedToken, function(valid) {
+                if (valid) {
+                    gate.classList.add('hidden');
+                } else {
+                    localStorage.removeItem(DISCORD_TOKEN_KEY);
+                    gate.querySelector('.dg-sub').textContent = 'Your membership could not be verified. Please re-verify.';
+                }
+            });
+        } else if (storedToken) {
+            gate.classList.add('hidden');
+        }
+
+        function dgSetHint(msg, isErr) {
+            var el = document.getElementById('dgHint');
+            if (el) {
+                el.textContent = msg || '';
+                el.style.color = isErr ? '#fca5a5' : '';
+            }
+        }
+
+        addClick('dgJoinBtn', function() {
+            try { require('child_process').exec('start "" "' + DISCORD_INVITE + '"'); }
+            catch(e) { window.open(DISCORD_INVITE); }
+        });
+
+        addClick('dgVerifyBtn', function() {
+            if (!DISCORD_VERIFY_URL) {
+                dgSetHint('Verification server not configured', true);
+                return;
+            }
+            dgStartOAuth();
+        });
+
+        addClick('dgTokenSubmit', function() {
+            var token = document.getElementById('dgTokenInput').value.trim();
+            if (!token) return;
+            if (!DISCORD_VERIFY_URL) {
+                dgSetHint('Verification server not configured', true);
+                return;
+            }
+            dgSetHint('Verifying...');
+            dgVerifyToken(token, function(valid) {
+                if (valid) {
+                    localStorage.setItem(DISCORD_TOKEN_KEY, token);
+                    gate.classList.add('hidden');
+                } else {
+                    dgSetHint('Invalid token or not a server member', true);
+                }
+            });
+        });
+
+        function dgStartOAuth() {
+            var nodeHttpMod;
+            try { nodeHttpMod = require('http'); } catch(e) { dgSetHint('Node.js not available', true); return; }
+
+            dgSetHint('Opening Discord login...');
+
+            var oauthServer = nodeHttpMod.createServer(function(req, res) {
+                var parsed = nodeUrl.parse(req.url, true);
+                if (parsed.pathname === '/discord-verified') {
+                    var token = parsed.query.token;
+                    res.writeHead(200, { 'Content-Type': 'text/html' });
+                    res.end('<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="background:#080712;color:#57F287;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0"><h2>Verified! Return to After Effects.</h2></body></html>');
+                    try { oauthServer.close(); } catch(e) {}
+                    if (token) {
+                        dgVerifyToken(token, function(valid) {
+                            if (valid) {
+                                localStorage.setItem(DISCORD_TOKEN_KEY, token);
+                                gate.classList.add('hidden');
+                            } else {
+                                dgSetHint('Verification failed — not a server member', true);
+                            }
+                        });
+                    }
+                } else {
+                    res.writeHead(404);
+                    res.end();
+                }
+            });
+
+            oauthServer.listen(0, '127.0.0.1', function() {
+                var port = oauthServer.address().port;
+                var authUrl = DISCORD_VERIFY_URL + '/auth?port=' + port;
+                try { require('child_process').exec('start "" "' + authUrl + '"'); }
+                catch(e) { window.open(authUrl); }
+                dgSetHint('Waiting for Discord authorization...');
+            });
+
+            setTimeout(function() { try { oauthServer.close(); } catch(e) {} }, 300000);
+        }
+
+        function dgVerifyToken(token, cb) {
+            if (!DISCORD_VERIFY_URL) { cb(true); return; }
+            var mod;
+            try {
+                var parsed = nodeUrl.parse(DISCORD_VERIFY_URL + '/verify?token=' + encodeURIComponent(token));
+                mod = parsed.protocol === 'https:' ? nodeHttps : nodeHttp;
+            } catch(e) { cb(true); return; }
+
+            mod.get({
+                hostname: nodeUrl.parse(DISCORD_VERIFY_URL).hostname,
+                path: '/verify?token=' + encodeURIComponent(token),
+                headers: { 'User-Agent': 'MTX-Tools' }
+            }, function(res) {
+                var data = '';
+                res.on('data', function(c) { data += c; });
+                res.on('end', function() {
+                    try { cb(JSON.parse(data).valid === true); }
+                    catch(e) { cb(false); }
+                });
+            }).on('error', function() { cb(true); });
+        }
+    })();
 
     var csInterface = new CSInterface();
 
@@ -264,11 +389,11 @@
         }
     }
 
-    function pickFolder() {
+    function openFolderDialog(title, currentPath) {
         var cp;
-        try { cp = require('child_process'); } catch(e) { return; }
+        try { cp = require('child_process'); } catch(e) { return ''; }
 
-        var currentPath = getSavePath();
+        var safeTitle = (title || 'Choose folder').replace(/"/g, "'");
 
         var cs = [
             'using System; using System.Runtime.InteropServices;',
@@ -313,10 +438,10 @@
             'public class FP {',
             '  [DllImport("shell32.dll",CharSet=CharSet.Unicode)]',
             '  static extern int SHCreateItemFromParsingName(string a,IntPtr b,ref Guid c,out IShellItem d);',
-            '  public static string Pick(string sp) {',
+            '  public static string Pick(string sp, string title) {',
             '    var d=(IFOD)new FOD();',
             '    uint o; d.GetOptions(out o); d.SetOptions(o|0x20);',
-            '    d.SetTitle("Choose music folder");',
+            '    d.SetTitle(title);',
             '    if(!string.IsNullOrEmpty(sp)){try{',
             '      Guid r=new Guid("43826D1E-E718-42EE-BC55-A1E261C37BFE");',
             '      IShellItem si;',
@@ -331,25 +456,30 @@
         ].join('\r\n');
 
         var ps = "Add-Type -TypeDefinition @'\r\n" + cs + "\r\n'@\r\n" +
-            "[FP]::Pick('" + (currentPath || '').replace(/'/g, "''") + "')\r\n";
+            "[FP]::Pick('" + (currentPath || '').replace(/'/g, "''") + "', '" + safeTitle.replace(/'/g, "''") + "')\r\n";
 
         var tmpFile = nodePath.join(nodeOs.tmpdir(), 'mtx_fpick.ps1');
         nodeFs.writeFileSync(tmpFile, ps, 'utf8');
 
+        var result = '';
         try {
-            var result = cp.execFileSync('powershell.exe', [
+            result = cp.execFileSync('powershell.exe', [
                 '-ExecutionPolicy', 'Bypass', '-NoProfile', '-File', tmpFile
             ], { encoding: 'utf8', timeout: 120000, windowsHide: true }).trim();
-
-            if (result) setSavePath(result);
         } catch(e) {
             if (window.cep && window.cep.fs && window.cep.fs.showOpenDialog) {
-                var res = window.cep.fs.showOpenDialog(false, true, 'Choose music folder', currentPath || '');
-                if (res && res.data && res.data.length > 0) setSavePath(res.data[0]);
+                var res = window.cep.fs.showOpenDialog(false, true, safeTitle, currentPath || '');
+                if (res && res.data && res.data.length > 0) result = res.data[0];
             }
         }
 
         try { nodeFs.unlinkSync(tmpFile); } catch(e) {}
+        return result;
+    }
+
+    function pickFolder() {
+        var result = openFolderDialog('Choose music folder', getSavePath());
+        if (result) setSavePath(result);
     }
 
     updatePathDisplay();
@@ -698,6 +828,256 @@
         });
     }
 
+    // --- TikTok Downloader ---
+
+    var TT_SAVE_PATH_KEY = 'mtx_tiktok_save_path';
+
+    function getTTSavePath() {
+        return localStorage.getItem(TT_SAVE_PATH_KEY) || '';
+    }
+
+    function setTTSavePath(p) {
+        localStorage.setItem(TT_SAVE_PATH_KEY, p);
+        updateTTPathDisplay();
+    }
+
+    function updateTTPathDisplay() {
+        var el = document.getElementById('ttPathDisplay');
+        if (!el) return;
+        var p = getTTSavePath();
+        if (p) {
+            el.textContent = p;
+            el.title = p;
+            el.style.color = '';
+        } else {
+            el.textContent = 'No folder set';
+            el.title = '';
+            el.style.color = '';
+        }
+    }
+
+    updateTTPathDisplay();
+
+    addClick('ttPickFolderBtn', function() {
+        var result = openFolderDialog('Choose download folder', getTTSavePath());
+        if (result) setTTSavePath(result);
+    });
+
+    function setTTStatus(msg, isErr) {
+        var el = document.getElementById('ttStatus');
+        if (!el) return;
+        el.textContent = msg || '';
+        el.className = 'sc-status' + (isErr ? ' err' : '');
+    }
+
+    function downloadFile(url, destPath, onProgress, cb) {
+        if (!nodeHttps) { cb(new Error('Node.js not available')); return; }
+
+        var parsed = nodeUrl.parse(url);
+        var mod = parsed.protocol === 'https:' ? nodeHttps : nodeHttp;
+        var reqOpts = {
+            hostname: parsed.hostname,
+            port: parsed.port,
+            path: parsed.path,
+            headers: {
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+                'Accept': '*/*'
+            }
+        };
+
+        mod.get(reqOpts, function(res) {
+            if (res.statusCode === 301 || res.statusCode === 302 || res.statusCode === 303) {
+                downloadFile(res.headers.location, destPath, onProgress, cb);
+                return;
+            }
+            if (res.statusCode !== 200) {
+                cb(new Error('HTTP ' + res.statusCode));
+                return;
+            }
+
+            var totalBytes = parseInt(res.headers['content-length'], 10) || 0;
+            var downloaded = 0;
+            var stream = nodeFs.createWriteStream(destPath);
+
+            res.on('data', function(chunk) {
+                downloaded += chunk.length;
+                if (totalBytes && onProgress) {
+                    onProgress(Math.round(downloaded / totalBytes * 100));
+                }
+            });
+
+            res.pipe(stream);
+            stream.on('finish', function() { stream.close(); });
+            stream.on('close', function() { cb(null); });
+            stream.on('error', function(e) { cb(e); });
+        }).on('error', function(e) { cb(e); });
+    }
+
+    function createTTDownloadBtn(label, url, data, quality) {
+        var btn = document.createElement('button');
+        btn.className = 'btn tt-dl-btn' + (label === 'HD' ? ' primary' : '');
+        btn.textContent = label;
+
+        btn.addEventListener('click', function() {
+            var savePath = getTTSavePath();
+            if (!savePath) {
+                setTTStatus('Set a save folder first', true);
+                return;
+            }
+
+            ensureDir(savePath);
+
+            var safeName = (data.author ? data.author.unique_id + '_' : '') +
+                (data.title || 'tiktok').replace(/[<>:"/\\|?*\n\r]/g, '_').substring(0, 80);
+            var ext = quality === 'audio' ? '.mp3' : '.mp4';
+            var filePath = nodePath.join(savePath, safeName + '_' + quality + ext);
+
+            btn.textContent = '0%';
+            btn.classList.add('downloading');
+            setTTStatus('Downloading ' + label + '...');
+
+            downloadFile(url, filePath, function(pct) {
+                btn.textContent = pct + '%';
+            }, function(err) {
+                if (err) {
+                    btn.textContent = 'Err';
+                    btn.classList.remove('downloading');
+                    setTTStatus('Download failed: ' + err.message, true);
+                    setTimeout(function() {
+                        btn.textContent = label;
+                        btn.classList.remove('downloading');
+                    }, 2000);
+                    return;
+                }
+
+                setTTStatus('Importing...');
+                var escaped = filePath.replace(/\\/g, '\\\\');
+                csInterface.evalScript('importAudioFile("' + escaped + '")', function(result) {
+                    try {
+                        var res = JSON.parse(result);
+                        if (res.success) {
+                            btn.textContent = 'Done';
+                            setTTStatus(res.message);
+                            addLog(res.message, 'success');
+                        } else {
+                            btn.textContent = 'Err';
+                            setTTStatus(res.message, true);
+                            addLog(res.message, 'error');
+                        }
+                    } catch(e) {
+                        btn.textContent = 'Err';
+                        setTTStatus('Import failed', true);
+                    }
+                    setTimeout(function() {
+                        btn.textContent = label;
+                        btn.classList.remove('downloading');
+                    }, 2000);
+                });
+            });
+        });
+
+        return btn;
+    }
+
+    function renderTTResult(data) {
+        var container = document.getElementById('ttResults');
+        if (!container) return;
+        container.innerHTML = '';
+
+        var card = document.createElement('div');
+        card.className = 'tt-card';
+
+        var top = document.createElement('div');
+        top.className = 'tt-card-top';
+
+        if (data.cover) {
+            var thumb = document.createElement('img');
+            thumb.className = 'tt-thumb';
+            thumb.src = data.cover;
+            top.appendChild(thumb);
+        }
+
+        var info = document.createElement('div');
+        info.className = 'tt-info';
+
+        var title = document.createElement('div');
+        title.className = 'tt-title';
+        title.textContent = data.title || 'Untitled';
+
+        var meta = document.createElement('div');
+        meta.className = 'tt-meta';
+        var authorName = data.author ? '@' + data.author.unique_id : '';
+        var duration = data.duration ? fmtDur(data.duration * 1000) : '';
+        meta.textContent = [authorName, duration].filter(Boolean).join(' · ');
+
+        info.appendChild(title);
+        info.appendChild(meta);
+        top.appendChild(info);
+        card.appendChild(top);
+
+        var actions = document.createElement('div');
+        actions.className = 'tt-actions';
+
+        if (data.hdplay) {
+            actions.appendChild(createTTDownloadBtn('HD', data.hdplay, data, 'hd'));
+        }
+        if (data.play) {
+            actions.appendChild(createTTDownloadBtn('SD', data.play, data, 'sd'));
+        }
+        if (data.music) {
+            actions.appendChild(createTTDownloadBtn('MP3', data.music, data, 'audio'));
+        }
+
+        card.appendChild(actions);
+        container.appendChild(card);
+    }
+
+    function fetchTikTok(url) {
+        if (!url) return;
+        var container = document.getElementById('ttResults');
+        if (container) container.innerHTML = '<div class="sc-empty">Fetching video...</div>';
+        setTTStatus('');
+
+        var apiUrl = 'https://www.tikwm.com/api/?url=' + encodeURIComponent(url) + '&hd=1';
+
+        httpGet(apiUrl, function(err, body) {
+            if (err) {
+                if (container) container.innerHTML = '<div class="sc-empty">Failed to fetch video</div>';
+                setTTStatus(err.message, true);
+                return;
+            }
+            try {
+                var data = JSON.parse(body);
+                if (data.code !== 0 || !data.data) {
+                    if (container) container.innerHTML = '<div class="sc-empty">Video not found</div>';
+                    setTTStatus(data.msg || 'Invalid response', true);
+                    return;
+                }
+                renderTTResult(data.data);
+                setTTStatus('Ready to download');
+            } catch(e) {
+                if (container) container.innerHTML = '<div class="sc-empty">Failed to parse response</div>';
+                setTTStatus(e.message, true);
+            }
+        });
+    }
+
+    addClick('ttFetchBtn', function() {
+        var input = document.getElementById('ttUrl');
+        var url = input ? input.value.trim() : '';
+        if (url) fetchTikTok(url);
+    });
+
+    var ttUrlInput = document.getElementById('ttUrl');
+    if (ttUrlInput) {
+        ttUrlInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                var url = ttUrlInput.value.trim();
+                if (url) fetchTikTok(url);
+            }
+        });
+    }
+
     // --- Auto Update ---
 
     var versionLabel = document.getElementById('versionLabel');
@@ -715,6 +1095,111 @@
     }
 
     var latestRelease = null;
+    var allReleases = null;
+
+    var versionWrap = document.getElementById('versionWrap');
+    var versionDropdown = document.getElementById('versionDropdown');
+
+    if (versionWrap && versionDropdown) {
+        versionWrap.addEventListener('click', function(e) {
+            e.stopPropagation();
+            if (versionDropdown.classList.contains('open')) {
+                versionDropdown.classList.remove('open');
+            } else {
+                versionDropdown.classList.add('open');
+                if (!allReleases) fetchAllReleases();
+            }
+        });
+
+        document.addEventListener('click', function() {
+            versionDropdown.classList.remove('open');
+        });
+
+        versionDropdown.addEventListener('click', function(e) {
+            e.stopPropagation();
+        });
+    }
+
+    function fetchAllReleases() {
+        if (!nodeHttps || MTX_GITHUB_REPO.indexOf('OWNER') !== -1) return;
+
+        versionDropdown.innerHTML = '<div class="version-loading">Loading...</div>';
+
+        httpGet('https://api.github.com/repos/' + MTX_GITHUB_REPO + '/releases', function(err, body) {
+            if (err) {
+                versionDropdown.innerHTML = '<div class="version-loading">Failed to load</div>';
+                return;
+            }
+            try {
+                var releases = JSON.parse(body);
+                if (!releases || !releases.length) {
+                    versionDropdown.innerHTML = '<div class="version-loading">No releases</div>';
+                    return;
+                }
+                allReleases = releases;
+                renderVersionDropdown(releases);
+            } catch(e) {
+                versionDropdown.innerHTML = '<div class="version-loading">Error</div>';
+            }
+        });
+    }
+
+    function renderVersionDropdown(releases) {
+        versionDropdown.innerHTML = '';
+        for (var i = 0; i < releases.length; i++) {
+            (function(rel, idx) {
+                var ver = rel.tag_name.replace(/^v/i, '');
+                var asset = null;
+                if (rel.assets) {
+                    for (var j = 0; j < rel.assets.length; j++) {
+                        if (/\.zip$/i.test(rel.assets[j].name)) { asset = rel.assets[j]; break; }
+                    }
+                }
+
+                var item = document.createElement('div');
+                item.className = 'version-item';
+                if (compareVersions(ver, MTX_VERSION) === 0) item.classList.add('current');
+
+                var tag = document.createElement('span');
+                tag.className = 'vi-tag';
+                tag.textContent = 'v' + ver;
+                item.appendChild(tag);
+
+                if (idx === 0) {
+                    var badge = document.createElement('span');
+                    badge.className = 'vi-badge latest';
+                    badge.textContent = 'LATEST';
+                    item.appendChild(badge);
+                }
+
+                if (compareVersions(ver, MTX_VERSION) === 0) {
+                    var instBadge = document.createElement('span');
+                    instBadge.className = 'vi-badge installed';
+                    instBadge.textContent = 'INSTALLED';
+                    item.appendChild(instBadge);
+                }
+
+                if (asset && compareVersions(ver, MTX_VERSION) !== 0) {
+                    item.addEventListener('click', function() {
+                        if (item.classList.contains('installing')) return;
+                        item.classList.add('installing');
+                        tag.textContent = 'Installing...';
+                        latestRelease = { version: ver, downloadUrl: asset.browser_download_url };
+                        installUpdate(function(ok) {
+                            if (ok) {
+                                versionDropdown.classList.remove('open');
+                            } else {
+                                item.classList.remove('installing');
+                                tag.textContent = 'v' + ver;
+                            }
+                        });
+                    });
+                }
+
+                versionDropdown.appendChild(item);
+            })(releases[i], i);
+        }
+    }
 
     function checkForUpdates() {
         if (!nodeHttps || MTX_GITHUB_REPO.indexOf('OWNER') !== -1) return;
@@ -772,13 +1257,13 @@
         }).on('error', function(e) { cb(e); });
     }
 
-    function installUpdate() {
-        if (!latestRelease || !nodeChildProcess) return;
+    function installUpdate(cb) {
+        if (!latestRelease || !nodeChildProcess) { if (cb) cb(false); return; }
 
         var bar = document.getElementById('updateBar');
         var msg = document.getElementById('updateMsg');
         var btn = document.getElementById('updateBtn');
-        if (!bar || !msg || !btn) return;
+        if (!bar || !msg || !btn) { if (cb) cb(false); return; }
 
         btn.disabled = true;
         btn.textContent = '...';
@@ -802,6 +1287,8 @@
                 btn.disabled = false;
                 btn.textContent = 'Retry';
                 bar.classList.remove('downloading');
+                addLog('Download failed: ' + err.message, 'error');
+                if (cb) cb(false);
                 return;
             }
 
@@ -854,6 +1341,7 @@
                 nodeFs.unlinkSync(statusFile);
             } catch(e) {
                 msg.textContent = 'Install failed (UAC denied or no response)';
+                addLog('Install failed', 'error');
             }
 
             if (updateOk) {
@@ -862,11 +1350,13 @@
                 msg.textContent = 'v' + latestRelease.version + ' installed! Restart After Effects to apply.';
                 btn.style.display = 'none';
                 document.getElementById('updateDismiss').style.display = 'none';
-                addLog('Update installed — restart AE', 'success');
+                addLog('v' + latestRelease.version + ' installed — restart AE', 'success');
+                if (cb) cb(true);
             } else {
                 btn.disabled = false;
                 btn.textContent = 'Retry';
                 bar.classList.remove('downloading');
+                if (cb) cb(false);
             }
         });
     }
@@ -880,3 +1370,4 @@
     setTimeout(checkForUpdates, 3000);
 
 })();
+

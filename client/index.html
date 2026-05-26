@@ -6,6 +6,22 @@
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+    <div class="discord-gate" id="discordGate">
+        <div class="dg-content">
+            <div class="dg-logo">MTX</div>
+            <div class="dg-title">Join our Discord</div>
+            <div class="dg-sub">Join the MTX Discord server and verify your membership to use this extension.</div>
+            <button class="dg-btn" id="dgJoinBtn">Join Discord</button>
+            <button class="dg-btn dg-btn-verify" id="dgVerifyBtn">Verify with Discord</button>
+            <div class="dg-hint" id="dgHint"></div>
+            <div class="dg-divider"><span>or paste token</span></div>
+            <div class="dg-token-row">
+                <input type="text" class="dg-token-input" id="dgTokenInput" placeholder="Paste verification token...">
+                <button class="dg-token-submit" id="dgTokenSubmit">Go</button>
+            </div>
+        </div>
+    </div>
+
     <div class="panel">
 
         <div class="update-bar hidden" id="updateBar">
@@ -16,7 +32,10 @@
 
         <div class="header">
             <div class="logo">MTX</div>
-            <div class="version" id="versionLabel">v2.2</div>
+            <div class="version-wrap" id="versionWrap">
+                <div class="version" id="versionLabel">v2.5</div>
+                <div class="version-dropdown" id="versionDropdown"></div>
+            </div>
         </div>
 
         <div class="tabs-wrap">
@@ -25,6 +44,7 @@
                 <button class="tab" data-tab="cube">3D</button>
                 <button class="tab" data-tab="unlinker">Unlink</button>
                 <button class="tab" data-tab="music">Music</button>
+                <button class="tab" data-tab="tiktok">TikTok</button>
             </div>
         </div>
 
@@ -204,6 +224,27 @@
                 </div>
             </div>
 
+            <div class="tab-content" id="tiktok-tab">
+                <div class="section">
+                    <div class="label">Paste Link</div>
+                    <div class="search-row">
+                        <input type="text" class="input" id="ttUrl" placeholder="TikTok video URL...">
+                        <button class="btn sc-search-btn" id="ttFetchBtn">Go</button>
+                    </div>
+                </div>
+                <div class="section">
+                    <div class="label">Save To</div>
+                    <div class="search-row">
+                        <div class="input sc-path-display" id="ttPathDisplay" title="">No folder set</div>
+                        <button class="btn sc-search-btn" id="ttPickFolderBtn">...</button>
+                    </div>
+                </div>
+                <div class="tt-results" id="ttResults">
+                    <div class="sc-empty">Paste a TikTok link to download</div>
+                </div>
+                <div class="sc-status" id="ttStatus"></div>
+            </div>
+
         </div>
     </div>
 
@@ -213,3 +254,4 @@
     <script src="js/main.js"></script>
 </body>
 </html>
+

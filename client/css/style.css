@@ -62,6 +62,175 @@ body {
     background-attachment: fixed;
 }
 
+.discord-gate {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+    background-image:
+        radial-gradient(ellipse at 30% 20%, rgba(88, 101, 242, 0.25) 0%, transparent 50%),
+        radial-gradient(ellipse at 70% 80%, rgba(109, 40, 217, 0.18) 0%, transparent 50%);
+}
+
+.discord-gate.hidden { display: none; }
+
+.dg-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 32px 28px;
+    max-width: 260px;
+    text-align: center;
+}
+
+.dg-logo {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 4px;
+    background: linear-gradient(135deg, var(--accent2), #5865F2);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 18px rgba(88, 101, 242, 0.4));
+}
+
+.dg-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 0.5px;
+}
+
+.dg-sub {
+    font-size: 10px;
+    color: var(--text2);
+    line-height: 1.5;
+}
+
+.dg-btn {
+    width: 100%;
+    height: 36px;
+    border: none;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: all 0.2s;
+    background: #5865F2;
+    color: #fff;
+    box-shadow: 0 4px 18px rgba(88, 101, 242, 0.35);
+}
+
+.dg-btn:hover {
+    background: #4752c4;
+    box-shadow: 0 6px 24px rgba(88, 101, 242, 0.5);
+    transform: translateY(-1px);
+}
+
+.dg-btn:active {
+    transform: scale(0.97);
+}
+
+.dg-btn-verify {
+    background: linear-gradient(135deg, var(--accent3), var(--accent));
+    box-shadow: 0 4px 18px rgba(157, 78, 221, 0.3);
+}
+
+.dg-btn-verify:hover {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    box-shadow: 0 6px 24px rgba(157, 78, 221, 0.5);
+}
+
+.dg-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.dg-btn:disabled:hover {
+    transform: none;
+    box-shadow: none;
+}
+
+.dg-hint {
+    font-size: 9px;
+    color: var(--dim);
+    letter-spacing: 0.3px;
+    min-height: 14px;
+}
+
+.dg-divider {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 4px 0 0;
+}
+
+.dg-divider::before,
+.dg-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+}
+
+.dg-divider span {
+    font-size: 8px;
+    color: var(--dim);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.dg-token-row {
+    width: 100%;
+    display: flex;
+    gap: 5px;
+}
+
+.dg-token-input {
+    flex: 1;
+    height: 30px;
+    padding: 0 10px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    color: var(--text);
+    font-size: 9px;
+    font-family: monospace;
+}
+
+.dg-token-input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 10px rgba(157, 78, 221, 0.2);
+}
+
+.dg-token-submit {
+    height: 30px;
+    padding: 0 12px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    color: var(--text);
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.dg-token-submit:hover {
+    background: var(--glow2);
+    border-color: var(--accent);
+}
+
 .panel {
     display: flex;
     flex-direction: column;
@@ -168,6 +337,7 @@ body {
     font-size: 9px;
     color: var(--dim);
     letter-spacing: 1px;
+    transition: color 0.2s;
 }
 
 .tabs-wrap {
@@ -840,4 +1010,193 @@ body {
     padding: 1px 3px;
     line-height: 1;
     flex-shrink: 0;
+}
+
+.tt-results {
+    flex: 1;
+    overflow-y: auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.tt-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border2);
+    border-radius: 10px;
+    transition: border-color 0.15s;
+}
+
+.tt-card:hover {
+    border-color: var(--border);
+}
+
+.tt-card-top {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+}
+
+.tt-thumb {
+    width: 56px;
+    height: 72px;
+    border-radius: 6px;
+    object-fit: cover;
+    flex-shrink: 0;
+    background: var(--bg3);
+}
+
+.tt-info {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.tt-title {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.35;
+}
+
+.tt-meta {
+    font-size: 9px;
+    color: var(--dim);
+    margin-top: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tt-actions {
+    display: flex;
+    gap: 5px;
+}
+
+.tt-dl-btn {
+    flex: 1;
+    height: 28px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.tt-dl-btn.downloading {
+    pointer-events: none;
+    opacity: 0.6;
+    color: var(--accent2);
+    border-color: var(--accent);
+}
+
+#tiktok-tab {
+    position: relative;
+}
+
+.version-wrap {
+    position: relative;
+    cursor: pointer;
+}
+
+.version::after {
+    content: ' ▾';
+    font-size: 7px;
+}
+
+.version-wrap:hover .version {
+    color: var(--accent2);
+}
+
+.version-dropdown {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 6px;
+    min-width: 160px;
+    max-height: 220px;
+    overflow-y: auto;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 4px 0;
+    z-index: 999;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+}
+
+.version-dropdown.open {
+    display: block;
+}
+
+.version-dropdown::-webkit-scrollbar {
+    width: 4px;
+}
+
+.version-dropdown::-webkit-scrollbar-thumb {
+    background: var(--dim);
+    border-radius: 2px;
+}
+
+.version-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 12px;
+    font-size: 10px;
+    color: var(--text2);
+    cursor: pointer;
+    transition: background 0.15s;
+    gap: 8px;
+}
+
+.version-item:hover {
+    background: var(--bg4);
+    color: var(--text);
+}
+
+.version-item.current {
+    color: var(--accent2);
+    font-weight: 600;
+}
+
+.version-item .vi-tag {
+    flex-shrink: 0;
+}
+
+.version-item .vi-badge {
+    font-size: 8px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    letter-spacing: 0.5px;
+    flex-shrink: 0;
+}
+
+.version-item .vi-badge.latest {
+    background: var(--accent3);
+    color: #fff;
+}
+
+.version-item .vi-badge.installed {
+    background: var(--dim);
+    color: var(--text2);
+}
+
+.version-item.installing {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.version-loading {
+    padding: 12px;
+    text-align: center;
+    font-size: 9px;
+    color: var(--dim);
 }
